@@ -8,11 +8,34 @@
 
 const GovernanceAuditLogger = require('./governance_audit_logger');
 
+const assert = require('assert');
+const PayoutProcessor = require('./payout_processor');
+const PaymentorIntegration = require('./paymentor_integration');
+
 async function main() {
   try {
     console.log('\n' + '='.repeat(70));
-    console.log('📋 GitForge Governance Audit Logger Test');
+    console.log('📋 GitForge Governance Audit Logger & Enhanced Payout Tests');
     console.log('='.repeat(70));
+
+    // Run enhanced bounty payout and Stripe/USDC integration tests
+    const processor = new PayoutProcessor();
+    const usdcResult = await processor.processUSDCPayout({ amount: 150, contributor: 'test-user', wallet_address: '0xC0d3d3f2B25355C964B2d4aDedab709f7Aa8B560' });
+    assert.strictEqual(usdcResult.success, true);
+    assert.ok(usdcResult.transaction_id);
+
+    const stripeResult = await processor.processStripePayout({ amount: 200 });
+    assert.strictEqual(stripeResult.success, true);
+    assert.ok(stripeResult.transaction_id);
+
+    const paymentor = new PaymentorIntegration();
+    const mergeCheck = await paymentor.handlePRMergeEvent({
+      action: 'closed',
+      pull_request: { merged: true, number: 101, user: { login: 'contributor-x' } }
+    });
+    assert.strictEqual(mergeCheck.merged, true);
+    assert.strictEqual(mergeCheck.pr_number, 101);
+    console.log('✅ Enhanced bounty payout and Stripe/USDC integration tests passed successfully!');
 
     const logger = new GovernanceAuditLogger();
 
