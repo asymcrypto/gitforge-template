@@ -9,7 +9,7 @@
     "generate-analytics": "node .github/scripts/generate-analytics.js",
     "generate-report": "node .github/scripts/weekly-report.js",
     "build": "npm run generate-dashboard && npm run generate-charts && npm run generate-analytics",
-    "test": "echo \"No tests yet\" && exit 0"
+    "test": "node --test"
   },
   "keywords": [
     "gitforge",
