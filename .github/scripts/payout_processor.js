@@ -106,7 +106,14 @@ class PayoutProcessor {
    * @param {number} amount - The payout amount
    * @returns {Object} - { valid: boolean, error: string }
    */
-  validatePayoutAmount(amount) {
+    validatePayoutAmount(amount) {
+    if (typeof amount !== 'number' || !Number.isFinite(amount)) {
+      return {
+        valid: false,
+        error: `Amount ${amount} is not a valid finite number`
+      };
+    }
+
     if (amount < this.bountyConfig.min_bounty_amount) {
       return {
         valid: false,
@@ -132,10 +139,13 @@ class PayoutProcessor {
   calculateFee(amount) {
     const feePercentage = this.bountyConfig.transaction_fee_percentage || 5;
     const feeAmount = amount * (feePercentage / 100);
-    const netAmount = amount - feeAmount;
+    const feeRounded = parseFloat(feeAmount.toFixed(2));
+    // Derive the net amount from the rounded fee so that fee + net always
+    // equals the requested amount to the cent (no rounding drift).
+    const netAmount = amount - feeRounded;
 
     return {
-      fee_amount: parseFloat(feeAmount.toFixed(2)),
+      fee_amount: feeRounded,
       net_amount: parseFloat(netAmount.toFixed(2)),
       fee_percentage: feePercentage
     };
